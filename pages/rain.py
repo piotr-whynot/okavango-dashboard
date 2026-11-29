@@ -49,8 +49,7 @@ ASPECT = (MAP_Y+MAP_MB+MAP_MT+10) / MAP_X
 #init_time=pd.to_datetime("2026-01-28")
 init_basetime="day"
 INIT_TIME=None   # None picks up the last available date at page load
-init_siteID="XAKANARE001"
-#init_siteID=None
+INIT_SITE="XAKANARE001"
 
 #whether all or reporting only are shown at startup
 init_gauge_set=["reporting-only"] #has to be a list
@@ -378,6 +377,30 @@ def make_date_picker(sel_time, basetime):
         return dmc.MonthPickerInput(valueFormat="MMM YYYY", w=140, **kwargs)
     return dmc.DatePickerInput(valueFormat="YYYY-MM-DD", w=140, **kwargs)
 
+
+
+def make_site_picker(sites,selected_site):
+
+
+    print(sites)
+
+    options = [
+        {"label": s, "value": s}
+        for s in sites.sort_index().index
+    ]
+
+    if selected_site is None:
+        selected_site = sites.index[0]
+
+    return dcc.Dropdown(
+        id="site-picker",
+        options=options,
+        value=selected_site,
+        multi=False,
+        clearable=False,
+        searchable=False,
+        style={"width": "400px", "marginBottom": "10px"},
+    )
 
 
 
@@ -991,6 +1014,12 @@ layout = dbc.Container([
             dbc.Card([
                 dbc.CardBody([
                     dbc.Row([
+                        dbc.Col(
+                            html.H5([icon("geo-alt"), "Choose what you want to see"]),
+                        ),
+                    ]),
+
+                    dbc.Row([
                         dbc.Col([
                             html.Label("Select date to show", htmlFor="time-selector", className="form-label small text-muted mb-1"),
                             dbc.Row([
@@ -1034,7 +1063,7 @@ layout = dbc.Container([
 
                      ]),
                 ]),
-            ]),
+            ],className="shadow-sm m-3 px-3"),
         ]),
     ]),
 
@@ -1076,7 +1105,7 @@ layout = dbc.Container([
                             ),
                         ], justify="center", align="center", className="g-2"),
 
-                        html.P("Select date or click on the figure to select date", className="text-muted text-left small"),
+                        html.P("Click on the figure to select date", className="text-muted text-left small"),
                         html.Div( 
                             id="time-selector-container",
                             children=dcc.Graph(
@@ -1123,16 +1152,39 @@ layout = dbc.Container([
 
 
     #figures for individual gauge row
+
     dbc.Row([
+        dbc.Col([
+            dbc.Card([
+                dbc.CardBody([
+                    dbc.Row([
+                        dbc.Col([
+                            html.H5([icon("geo-alt"), "Choose what station you want to look at"]),
+                            dbc.Row([
+                                dbc.Col([
+                                    html.Label("Select station here, or alternatively, from the map or data table above", htmlFor="site-picker-container", className="form-label small text-muted mb-1"),
+                                    html.Div( 
+                                        id="site-picker-container",
+                                        children=[]
+                                    )             
+                                ]),
+                            ]),
+                        ]),
+                    ]),
+                 ]),
+            ],className="shadow-sm m-3 px-3"),
+        ]),
+    ]),
 
         # station info
+    dbc.Row([
         dbc.Col([
                 dbc.Card([
                     dbc.CardBody([
-                        html.H5([icon("info-circle"), "Info for gauge ", html.Span(init_siteID, id="gauge-info-title")], className="card-title"),
+                        html.H5([icon("info-circle"), "Info for gauge ", html.Span(INIT_SITE, id="gauge-info-title")], className="card-title"),
                         html.Div( 
                             id="gauge-info-container",
-                            children=make_gauge_info(init_siteID),
+                            children=make_gauge_info(INIT_SITE),
                         ),
                     ]),
                 ],className="shadow-sm m-3 px-3"),
@@ -1145,13 +1197,11 @@ layout = dbc.Container([
         dbc.Col([
                 dbc.Card([
                     dbc.CardBody([
-                        html.H5([icon("bar-chart-line"), "Daily time series for ", html.Span(init_siteID, id="gauge-ts-day-title")], className="card-title"),
+                        html.H5([icon("bar-chart-line"), "Daily time series for ", html.Span(INIT_SITE, id="gauge-ts-day-title")], className="card-title"),
                         html.Div( 
                             id="gauge-ts-day-container",
                             children=dcc.Graph(
                                     id="gauge-ts-day-chart",
-                                    #className="resizable",
-                                    #figure=make_gauge_ts_day(init_siteID),
                                     config={"responsive": True},
                             ),
                         ),
@@ -1167,7 +1217,7 @@ layout = dbc.Container([
                     dbc.CardBody([
                         dbc.Row([
                             dbc.Col(
-                                html.H5([icon("droplet-half"), "Accumulated rainfall for ", html.Span(init_siteID, id="gauge-accum-day-title")], className="card-title"),
+                                html.H5([icon("droplet-half"), "Accumulated rainfall for ", html.Span(INIT_SITE, id="gauge-accum-day-title")], className="card-title"),
 
                             ),
                         ]),
@@ -1189,8 +1239,6 @@ layout = dbc.Container([
                             id="gauge-accum-day-container",
                             children=dcc.Graph(
                                     id="gauge-accum-day-chart",
-                                    #className="resizable",
-                                    #figure=make_gauge_accum_day(init_siteID,init_accum_select),
                                     config={"responsive": True},
                             ),
                         ),
@@ -1205,13 +1253,11 @@ layout = dbc.Container([
         dbc.Col([
                 dbc.Card([
                     dbc.CardBody([
-                        html.H5([icon("calendar3"), "Monthly time series for ", html.Span(init_siteID, id="gauge-ts-mon-title")], className="card-title"),
+                        html.H5([icon("calendar3"), "Monthly time series for ", html.Span(INIT_SITE, id="gauge-ts-mon-title")], className="card-title"),
                         html.Div( 
                             id="gauge-ts-mon-container",
                             children=dcc.Graph(
                                     id="gauge-ts-mon-chart",
-                                    #className="resizable",
-                                    #figure=make_gauge_ts_mon(init_siteID),
                                     config={"responsive": True},
                             ),
                         ),
@@ -1228,7 +1274,7 @@ layout = dbc.Container([
                     dbc.CardBody([
                         dbc.Row([
                             dbc.Col(
-                            html.H5([icon("calendar-week"), "Time series for selected month for ", html.Span(init_siteID, id="gauge-ts-onemon-title")], className="card-title"),
+                            html.H5([icon("calendar-week"), "Time series for selected month for ", html.Span(INIT_SITE, id="gauge-ts-onemon-title")], className="card-title"),
                             ),
                         ]),
                         dbc.Row([
@@ -1276,7 +1322,7 @@ layout = dbc.Container([
                     dbc.CardBody([
                         dbc.Row([
                             dbc.Col(
-                            html.H5([icon("calendar-range"), "Annual time series for ", html.Span(init_siteID, id="gauge-ts-year-title")], className="card-title"),
+                            html.H5([icon("calendar-range"), "Annual time series for ", html.Span(INIT_SITE, id="gauge-ts-year-title")], className="card-title"),
                             ),
                         ]),
                         dbc.Row([
@@ -1296,8 +1342,6 @@ layout = dbc.Container([
                             id="gauge-ts-year-container",
                             children=dcc.Graph(
                                     id="gauge-ts-year-chart",
-                                    #className="resizable",
-                                    #figure=make_gauge_ts_year(init_siteID, init_year_sort),
                                     config={"responsive": True},
                             ),
                         ),
@@ -1313,7 +1357,7 @@ layout = dbc.Container([
     dcc.Store(id="selected-time"),   # set by init_page
 
     # Store selected site
-    dcc.Store(id="selected-site", data=init_siteID),
+    dcc.Store(id="selected-site", data=INIT_SITE),
 
     dcc.Store(id="basetime", data=init_basetime_select),
 
@@ -1358,14 +1402,19 @@ def update_chips(_):
 @callback(
     Output("selected-time", "data"),
     Output("date-picker-container", "children"),
+    Output("selected-site", "data"),
+    Output("site-picker-container", "children"),
     Output("init-ready", "data"),
     Input("init-trigger", "data"),
 )
 def init_page(_):
-    dbg("init_page")  # DEBUG
+    #dbg("init_page")  # DEBUG
     D = get_data("day")
+    sites = D.sites
     t = INIT_TIME if INIT_TIME is not None else D.time_values[-1]
-    return str(pd.Timestamp(t)), make_date_picker(t, init_basetime), True
+    s = INIT_SITE if INIT_SITE is not None else sites[0]
+
+    return str(pd.Timestamp(t)), make_date_picker(t, init_basetime), s, make_site_picker(sites,s), True
 
 
 # change map when selected-time changes
@@ -1381,7 +1430,7 @@ def init_page(_):
     State("selected-site", "data"),
 )
 def update_figures(selected_time, gauge_set,basetime,selected_site):
-    dbg("update_figures", selected_time, basetime)  # DEBUG
+    #dbg("update_figures", selected_time, basetime)  # DEBUG
     if not selected_time:       # init_page has not set it yet
         raise dash.exceptions.PreventUpdate
     selected_time=basetime_date(selected_time, basetime)
@@ -1401,7 +1450,7 @@ def update_figures(selected_time, gauge_set,basetime,selected_site):
     Input("basetime-select", "value"),
 )
 def set_basetime(basetime):
-    dbg("set_basetime", basetime)  # DEBUG
+    #dbg("set_basetime", basetime)  # DEBUG
     return basetime
 
 
@@ -1413,7 +1462,7 @@ def set_basetime(basetime):
     State("selected-time", "data"),
 )
 def update_figure(trigger,basetime,selected_time):
-    dbg("update_figure(time selector)", basetime)  # DEBUG
+    #dbg("update_figure(time selector)", basetime)  # DEBUG
     if not selected_time:       # init_page has not set it yet
         raise dash.exceptions.PreventUpdate
     return (
@@ -1431,7 +1480,7 @@ def update_figure(trigger,basetime,selected_time):
     prevent_initial_call=True,
 )
 def on_ts_click(click_data, basetime):
-    dbg("on_ts_click")  # DEBUG
+    #dbg("on_ts_click")  # DEBUG
     time_values = get_data(basetime).time_values
     if not click_data:
         return dash.no_update
@@ -1459,7 +1508,7 @@ def on_ts_click(click_data, basetime):
     prevent_initial_call=True,
 )
 def on_date_change(picked_date, first_click, prev_clicks, next_clicks, last_click, current_time, basetime):
-    dbg("on_date_change", picked_date, current_time, basetime)  # DEBUG
+    #dbg("on_date_change", picked_date, current_time, basetime)  # DEBUG
     time_values = get_data(basetime).time_values
 
     current = pd.Timestamp(current_time)
@@ -1494,7 +1543,7 @@ def on_date_change(picked_date, first_click, prev_clicks, next_clicks, last_clic
     prevent_initial_call=True,
 )
 def swap_date_picker(basetime, selected_time):
-    dbg("swap_date_picker", basetime, selected_time)  # DEBUG
+    #dbg("swap_date_picker", basetime, selected_time)  # DEBUG
     return make_date_picker(selected_time, basetime)
 
 
@@ -1562,7 +1611,7 @@ def update_year_options(siteID):
     #prevent_initial_call=True,
 )
 def update_figures(siteID):
-    dbg("update_figures(site)", siteID)  # DEBUG
+    #dbg("update_figures(site)", siteID)  # DEBUG
     return (
         make_gauge_ts_day(siteID),
         make_gauge_ts_mon(siteID),
@@ -1582,10 +1631,9 @@ def update_figures(siteID):
     prevent_initial_call=True,
 )
 def on_gauge_click(click_data):
-    dbg("on_gauge_click")  # DEBUG
+    #dbg("on_gauge_click")  # DEBUG
     if not click_data:
         return dash.no_update
-
 
     pt = click_data["points"][0]
     siteID = pt["customdata"][0]  # siteID is first in customdata
@@ -1601,10 +1649,37 @@ def on_gauge_click(click_data):
     prevent_initial_call=True,
 )
 def on_table_row_click(selected_rows):
-    dbg("on_table_row_click", selected_rows[0]["siteID"] if selected_rows else None)  # DEBUG
+    #dbg("on_table_row_click", selected_rows[0]["siteID"] if selected_rows else None)  # DEBUG
     if not selected_rows:
         return dash.no_update
     return selected_rows[0]["siteID"]
+
+
+
+
+#clicking on site-picker
+@callback(
+    Output("selected-site", "data", allow_duplicate=True),
+    Input("site-picker", "value"),
+    prevent_initial_call=True,
+)
+def on_site_picker(selected_site):
+    #dbg("on_site_picker", selected_site)  # DEBUG
+    return selected_site
+
+
+#updating site-picker
+@callback(
+    Output("site-picker", "value"),
+    Input("selected-site", "data"),
+    prevent_initial_call=True,
+)
+def on_selected_site(selected_site):
+    #dbg("on_site_picker", selected_site)  # DEBUG
+    return selected_site
+
+
+
 
 
 
@@ -1617,7 +1692,7 @@ def on_table_row_click(selected_rows):
     prevent_initial_call=True,
 )
 def sync_grid_selection(selected_site, row_data):
-    dbg("sync_grid_selection", selected_site)  # DEBUG
+    #dbg("sync_grid_selection", selected_site)  # DEBUG
     if not selected_site or not row_data:
         return dash.no_update
     matching = [row for row in row_data if row["siteID"] == selected_site]
