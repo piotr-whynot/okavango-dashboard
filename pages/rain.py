@@ -399,7 +399,7 @@ def make_site_picker(sites,selected_site):
         multi=False,
         clearable=False,
         searchable=False,
-        style={"width": "400px", "marginBottom": "10px"},
+        style={"marginBottom": "10px"},
     )
 
 
@@ -1019,49 +1019,75 @@ layout = dbc.Container([
                         ),
                     ]),
 
-                    dbc.Row([
-                        dbc.Col([
-                            html.Label("Select date to show", htmlFor="time-selector", className="form-label small text-muted mb-1"),
-                            dbc.Row([
-                                dbc.Col(dbc.Button("⏮\ufe0e", id="first-date", size="sm", color="secondary"), width="auto"),
-                                dbc.Col(dbc.Button("◀", id="prev-date", size="sm", color="secondary"), width="auto"),
-                                dbc.Col(
-                                    id="date-picker-container",
-                                    # placeholder with no data in it - the real picker (with bounds
-                                    # from the current data) is put here by init_page
-                                    children=dmc.DatePickerInput(id="date-picker", valueFormat="YYYY-MM-DD", w=140, clearable=False, size="sm"),
-                                    width="auto",
-                                ),
-                                dbc.Col(dbc.Button("▶\ufe0e", id="next-date", size="sm", color="secondary"), width="auto"),
-                                dbc.Col(dbc.Button("⏭\ufe0e", id="last-date", size="sm", color="secondary"), width="auto"),
-                            ], id="time-selector", className="flex-nowrap align-items-center"),
-                        ]),
-                        dbc.Col([
-                                html.Label("Aggregate by", htmlFor="basetime-select", className="form-label small text-muted mb-1"),
-                            dcc.Dropdown(
-                                id="basetime-select",
-                                options=["year","month","day"],
-                                value=init_basetime_select,
-                                multi=False,
-                                clearable=False,
-                                searchable=False,
-                                style={"width": "400px", "marginBottom": "10px"},
-                            ),
-                        ]),
 
-                        dbc.Col([
-                            html.Label("Set of stations", htmlFor="gauge-set", className="form-label small text-muted mb-1"),
-                            dbc.Checklist(
-                                id="gauge-set",
-                                options=[
-                                    {"label": "Show reporting gauges only", "value": "reporting-only"},
-                                ],
-                                value=init_gauge_set,
-                                switch=True,
-                            ),
-                        ]),
 
-                     ]),
+
+dbc.Row([
+    # Date selector
+    dbc.Col([
+        html.Label(
+            "Select date to show",
+            htmlFor="time-selector",
+            className="form-label small text-muted mb-1"
+        ),
+        dbc.Row([
+            dbc.Col([
+                dbc.Button("⏮ \ufe0e", id="first-date", size="sm", color="secondary"),
+                dbc.Button("◀", id="prev-date", size="sm", color="secondary"),
+            ], width="auto", className="text-nowrap"),
+
+            dbc.Col(
+                html.Div(id="date-picker-container"),
+                width="auto",
+            ),
+
+            dbc.Col([
+                dbc.Button("▶\ufe0e", id="next-date", size="sm", color="secondary"),
+                dbc.Button("⏭ \ufe0e", id="last-date", size="sm", color="secondary"),
+            ], width="auto", className="text-nowrap"),
+
+        ], className="flex-nowrap align-items-center g-1"),
+
+    ], width="auto"),
+
+    # Aggregation
+    dbc.Col([
+        html.Label(
+            "Aggregate by",
+            htmlFor="basetime-select",
+            className="form-label small text-muted mb-1"
+        ),
+        dcc.Dropdown(
+            id="basetime-select",
+            options=["year", "month", "day"],
+            value=init_basetime_select,
+            multi=False,
+            clearable=False,
+            searchable=False,
+            style={"minWidth": "120px", "marginBottom": "10px"},
+        ),
+    ], width="auto"),
+
+    # Station selection
+    dbc.Col([
+        html.Label(
+            "Set of stations",
+            htmlFor="gauge-set",
+            className="form-label small text-muted mb-1"
+        ),
+        dbc.Checklist(
+            id="gauge-set",
+            options=[
+                {"label": "Show reporting gauges only", "value": "reporting-only"},
+            ],
+            value=init_gauge_set,
+            switch=True,
+        ),
+    ], width="auto"),
+
+], className="align-items-start")
+
+
                 ]),
             ],className="shadow-sm m-3 px-3"),
         ]),
@@ -1230,7 +1256,7 @@ layout = dbc.Container([
                                     multi=True,
                                     searchable=False,
                                     placeholder="Select hydro year(s) to highlight...",
-                                    style={"width": "400px", "marginBottom": "10px"},
+                                    style={"marginBottom": "10px"},
                                 ),
                             ),
                         ]),
