@@ -961,7 +961,8 @@ layout = dbc.Container([
                                 switch=True,
                             ),
                         ),
-                        dbc.Col(
+                        dbc.Col([
+                                html.Label("Aggregate by", htmlFor="basetime-select", className="form-label small text-muted mb-1"),
                             dcc.Dropdown(
                                 id="basetime-select",
                                 options=["year","month","day"],
@@ -971,12 +972,15 @@ layout = dbc.Container([
                                 searchable=False,
                                 style={"width": "400px", "marginBottom": "10px"},
                             ),
+                            ],
                         ),
                     ]),
                     html.P("Click on marker to show data for that gauge", className="text-muted small"),
-                    dcc.Graph(
-                        id="marker-map",
-                        config={"responsive": True},
+                    dcc.Loading(
+                        dcc.Graph(
+                            id="marker-map",
+                            config={"responsive": True},
+                        ),
                     ),
                     make_collapsible_text("marker-map",0)
                 ]),
@@ -1027,10 +1031,12 @@ layout = dbc.Container([
                         html.H5(["Rainfall ",html.Span("", id="table-title-time")]),
 
                         html.P("Click on row to show data for selected gauge. Click on header to sort table by column values.", className="text-muted small"),
-
-                        html.Div(
-                            id="data-table",   # filled by update_figures
+                        dcc.Loading(
+                            html.Div(
+                                id="data-table",   # filled by update_figures
+                            ),
                         ),
+
                         make_collapsible_text("data-table",2),
                     ]),
                 ],className="shadow-sm m-3 px-3"),

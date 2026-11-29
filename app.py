@@ -130,7 +130,17 @@ app.layout = dmc.MantineProvider(
         navbar,
         dcc.Location(id="url", refresh=False),
         #page_info,
-        dash.page_container,   # renders the active page here
+        dcc.Loading(
+            dash.page_container,   # renders the active page here
+            fullscreen=True,
+            type="default",
+            delay_show=300,        # quick switches never show the spinner
+            delay_hide=100,        # avoids flicker
+            target_components={
+            "_pages_content": "children",
+            },   # page switches only
+            overlay_style={"visibility": "visible", "filter": "blur(2px)", "opacity":0.4},
+        ),
         footer,
         doc_modal,
     ]),
