@@ -985,27 +985,28 @@ layout = dbc.Container([
 
 
     # data-driven content
+
     dbc.Row([
-        # map with markers
         dbc.Col([
             dbc.Card([
                 dbc.CardBody([
                     dbc.Row([
-                        dbc.Col(
-                            html.H5([icon("geo-alt"), "Rainfall ", html.Span("", id="map-title-time")]),
-                        ),
-                    ]),
-                    dbc.Row([
-                        dbc.Col(
-                            dbc.Checklist(
-                                id="gauge-set",
-                                options=[
-                                    {"label": "Show reporting gauges only", "value": "reporting-only"},
-                                ],
-                                value=init_gauge_set,
-                                switch=True,
-                            ),
-                        ),
+                        dbc.Col([
+                            html.Label("Select date to show", htmlFor="time-selector", className="form-label small text-muted mb-1"),
+                            dbc.Row([
+                                dbc.Col(dbc.Button("⏮\ufe0e", id="first-date", size="sm", color="secondary"), width="auto"),
+                                dbc.Col(dbc.Button("◀", id="prev-date", size="sm", color="secondary"), width="auto"),
+                                dbc.Col(
+                                    id="date-picker-container",
+                                    # placeholder with no data in it - the real picker (with bounds
+                                    # from the current data) is put here by init_page
+                                    children=dmc.DatePickerInput(id="date-picker", valueFormat="YYYY-MM-DD", w=140, clearable=False, size="sm"),
+                                    width="auto",
+                                ),
+                                dbc.Col(dbc.Button("▶\ufe0e", id="next-date", size="sm", color="secondary"), width="auto"),
+                                dbc.Col(dbc.Button("⏭\ufe0e", id="last-date", size="sm", color="secondary"), width="auto"),
+                            ], id="time-selector", className="flex-nowrap align-items-center"),
+                        ]),
                         dbc.Col([
                                 html.Label("Aggregate by", htmlFor="basetime-select", className="form-label small text-muted mb-1"),
                             dcc.Dropdown(
@@ -1017,8 +1018,37 @@ layout = dbc.Container([
                                 searchable=False,
                                 style={"width": "400px", "marginBottom": "10px"},
                             ),
-                            ],
+                        ]),
+
+                        dbc.Col([
+                            html.Label("Set of stations", htmlFor="gauge-set", className="form-label small text-muted mb-1"),
+                            dbc.Checklist(
+                                id="gauge-set",
+                                options=[
+                                    {"label": "Show reporting gauges only", "value": "reporting-only"},
+                                ],
+                                value=init_gauge_set,
+                                switch=True,
+                            ),
+                        ]),
+
+                     ]),
+                ]),
+            ]),
+        ]),
+    ]),
+
+    dbc.Row([
+        # map with markers
+        dbc.Col([
+            dbc.Card([
+                dbc.CardBody([
+                    dbc.Row([
+                        dbc.Col(
+                            html.H5([icon("geo-alt"), "Rainfall ", html.Span("", id="map-title-time")]),
                         ),
+                    ]),
+                    dbc.Row([
                     ]),
                     html.P("Click on marker to show data for that gauge", className="text-muted small"),
                     dcc.Loading(
@@ -1044,17 +1074,6 @@ layout = dbc.Container([
                             dbc.Col(
                                 html.H5([icon("graph-up"), "Average across all reporting stations"]),
                             ),
-                            dbc.Col(dbc.Button("⏮\ufe0e", id="first-date", size="sm", color="secondary"), width="auto"),
-                            dbc.Col(dbc.Button("◀", id="prev-date", size="sm", color="secondary"), width="auto"),
-                            dbc.Col(
-                                id="date-picker-container",
-                                # placeholder with no data in it - the real picker (with bounds
-                                # from the current data) is put here by init_page
-                                children=dmc.DatePickerInput(id="date-picker", valueFormat="YYYY-MM-DD", w=140, clearable=False, size="sm"),
-                                width="auto",
-                            ),
-                            dbc.Col(dbc.Button("▶\ufe0e", id="next-date", size="sm", color="secondary"), width="auto"),
-                            dbc.Col(dbc.Button("⏭\ufe0e", id="last-date", size="sm", color="secondary"), width="auto"),
                         ], justify="center", align="center", className="g-2"),
 
                         html.P("Select date or click on the figure to select date", className="text-muted text-left small"),
