@@ -382,7 +382,7 @@ def make_date_picker(sel_time, basetime):
 def make_site_picker(sites,selected_site):
 
 
-    print(sites)
+    #print(sites)
 
     options = [
         {"label": s, "value": s}
