@@ -68,21 +68,27 @@ navbar = dbc.Navbar(
     dbc.Container([
         dbc.NavbarBrand(
             [
-                html.Img(src=app.get_asset_url("CSAG_web-logo.png"), height="25px",
-                         className="bg-white rounded px-1 me-2"),
+                html.Img(
+                    src=app.get_asset_url("CSAG_web-logo-dark-brighter-red.png"),
+                    height="25px",
+                    className="d-flex align-items-center"
+                ),
                 "Okavango Data Dashboard",
             ],
             href=get_relative_path("/"),
             className="d-flex align-items-center",
         ),
+
         dbc.NavbarToggler(id="navbar-toggler", n_clicks=0),
+
         dbc.Collapse(
             dbc.Nav([
                 dbc.NavLink("Inundation", href=get_relative_path("/flood"), active="exact"),
                 dbc.NavLink("Rainfall", href=get_relative_path("/"), active="exact"),
                 dbc.DropdownMenu(
-                    [dbc.DropdownMenuItem(DOCS[n], id=doc_trigger_id(n), n_clicks=0)
-                     for n in NAVBAR_DOCS],
+                    [dbc.DropdownMenuItem(
+                        DOCS[n], id=doc_trigger_id(n), n_clicks=0
+                    ) for n in NAVBAR_DOCS],
                     label="About",
                     nav=True,
                     in_navbar=True,
@@ -92,11 +98,14 @@ navbar = dbc.Navbar(
             id="navbar-collapse",
             navbar=True,
         ),
-    ], fluid=True),
+
+    ], fluid=True, className="d-flex flex-wrap"),
+
     color="primary",
     dark=True,
     expand="md",
 )
+
 
 # "About this page" bar under the navbar; filled in by a callback when the page changes
 # page_info = dbc.Container(id="page-info-bar", fluid=True, className="py-1")
