@@ -254,7 +254,7 @@ def make_marker_map(sel_time,sel_site, basetime, gauge_set):
             ),
         ),
         height=700,
-        margin=dict(l=0, r=0, t=0, b=0),
+        margin=dict(l=0, r=0, t=36, b=0),
         autosize=True,
         uirevision="constant",
     )
@@ -322,7 +322,7 @@ def make_time_selector(sel_time, basetime):
         height=220,
         autosize=True,
         legend=dict(orientation="h", x=1, y=1, xanchor="right", yanchor="bottom"),
-        margin=dict(l=0, r=0, t=25, b=10),
+        margin=dict(l=0, r=0, t=36, b=10),
     )
 
     return fig
@@ -596,7 +596,7 @@ def make_gauge_accum_day(df,alllabels):
         yaxis_title="Rainfall (mm)",
         height=500,
         autosize=True,
-        margin=dict(l=0, r=0, t=0, b=0),
+        margin=dict(l=0, r=0, t=36, b=0),
         showlegend=True,
         legend=dict(
             orientation="h",
@@ -680,7 +680,7 @@ def make_gauge_ts_mon(siteID):
         xaxis_title=None,
         height=250,
         autosize=True,
-        margin=dict(l=0, r=0, t=0, b=0),
+        margin=dict(l=0, r=0, t=36, b=0),
         legend=dict(
             orientation="h",
             yanchor="bottom",
@@ -783,7 +783,7 @@ def make_gauge_ts_onemon(siteID, onemon_sort,onemon_select):
         xaxis_title=None,
         height=250,
         autosize=True,
-        margin=dict(l=0, r=0, t=0, b=0),
+        margin=dict(l=0, r=0, t=36, b=0),
         legend=dict(
             orientation="h",
             yanchor="bottom",
@@ -895,7 +895,7 @@ def make_gauge_ts_year(siteID, year_sort):
         xaxis_title=None,
         height=250,
         autosize=True,
-        margin=dict(l=0, r=0, t=0, b=0),
+        margin=dict(l=0, r=0, t=36, b=0),
         legend=dict(
             orientation="h",
             yanchor="bottom",
