@@ -322,7 +322,7 @@ def make_time_selector(sel_time, basetime):
         height=220,
         autosize=True,
         legend=dict(orientation="h", x=1, y=1, xanchor="right", yanchor="bottom"),
-        margin=dict(l=0, r=0, t=36, b=10),
+        margin=dict(l=0, r=0, t=76, b=10),
     )
 
     return fig
@@ -557,7 +557,7 @@ def make_gauge_ts_day(siteID):
         yaxis_title="Rainfall (mm/day)",
         height=200,
         autosize=True,
-        margin=dict(l=0, r=0, t=0, b=0),
+        margin=dict(l=0, r=0, t=36, b=0),
     )
 
 
@@ -680,7 +680,7 @@ def make_gauge_ts_mon(siteID):
         xaxis_title=None,
         height=250,
         autosize=True,
-        margin=dict(l=0, r=0, t=36, b=0),
+        margin=dict(l=0, r=0, t=76, b=0),
         legend=dict(
             orientation="h",
             yanchor="bottom",
@@ -783,7 +783,7 @@ def make_gauge_ts_onemon(siteID, onemon_sort,onemon_select):
         xaxis_title=None,
         height=250,
         autosize=True,
-        margin=dict(l=0, r=0, t=36, b=0),
+        margin=dict(l=0, r=0, t=76, b=0),
         legend=dict(
             orientation="h",
             yanchor="bottom",
@@ -895,7 +895,7 @@ def make_gauge_ts_year(siteID, year_sort):
         xaxis_title=None,
         height=250,
         autosize=True,
-        margin=dict(l=0, r=0, t=36, b=0),
+        margin=dict(l=0, r=0, t=76, b=0),
         legend=dict(
             orientation="h",
             yanchor="bottom",
