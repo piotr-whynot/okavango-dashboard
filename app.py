@@ -8,14 +8,16 @@ from dash import html, dcc, callback, Output, Input, State, ctx, ALL
 from dash import get_relative_path
 
 from info import read_md, make_collapsible_text
+from theme import MANTINE_THEME
 
 PREFIX = os.environ.get("FW_URL_PREFIX", "/")
 
 app = dash.Dash(__name__,
                 requests_pathname_prefix=PREFIX,
                 routes_pathname_prefix="/",
-                use_pages=True,
-                external_stylesheets=[dbc.themes.FLATLY])
+                use_pages=True)
+# No external_stylesheets: the Bootstrap (Flatly) theme and the icon font are served from ./assets
+# (flatly.min.css, bootstrap-icons.min.css, theme.css), so nothing is loaded from a CDN or Google Fonts.
 
 server=app.server
 
@@ -145,6 +147,7 @@ app.layout = dmc.MantineProvider(
         doc_modal,
     ]),
     forceColorScheme="light",   # keep Mantine light, matching the Flatly theme
+    theme=MANTINE_THEME,        # system font + accent colour, see theme.py
 )
 
 

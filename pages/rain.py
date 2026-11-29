@@ -7,6 +7,7 @@ import dash_ag_grid as dag
 import dash_mantine_components as dmc
 
 from info import make_collapsible_text as _collapsible   # shared show/hide text (text in ./content)
+from theme import apply_figure_font
 
 import plotly.graph_objects as go
 import pandas as pd
@@ -28,6 +29,7 @@ dash.register_page(__name__, path="/", name="Rainfall")
 #setting up templates
 figtemplate="flatly"
 load_figure_template(figtemplate)   # matches dbc.themes
+apply_figure_font(figtemplate)      # system fonts in all figures
 
 
 #dimensions of map
@@ -926,16 +928,59 @@ def make_collapsible_text(text_id, index=None):
 
 
 # ---------------------------------------------------------------------------
+# Small layout helpers: icons (Bootstrap Icons, served from ./assets), chips, section headers
+# ---------------------------------------------------------------------------
+
+def icon(name, extra=""):
+    return html.I(className=f"bi bi-{name} title-icon {extra}".strip())
+
+
+def chip(icon_name, label, value_id, tooltip=None):
+    """Small pill with an icon, a label and a value that is filled in by update_chips."""
+    return html.Div([
+        html.I(className=f"bi bi-{icon_name}"),
+        html.Span(label, className="chip-label"),
+        html.Span("…", id=value_id, className="chip-value"),
+    ], className="chip", title=tooltip)
+
+
+def section_head(eyebrow, title, lead):
+    return html.Div([
+        html.Div(eyebrow, className="eyebrow"),
+        html.H2(title, className="section-title"),
+        html.P(lead, className="section-lead"),
+    ], className="section-head")
+
+
+# ---------------------------------------------------------------------------
 # Layout
 # ---------------------------------------------------------------------------
 
 
 layout = dbc.Container([
 
-    # --- Page header ---
-    dbc.Row([
-        dbc.Col(html.H2("Region's Rainfall", className="text-center"), className="my-auto"),
-    ], align="center", className="py-1 border-bottom mb-2"),
+    # --- Page header: title, short guidance and chips (values filled in by update_chips) ---
+    html.Div([
+        html.Div("Rain gauge network", className="eyebrow"),
+        html.H1("Rainfall in the Okavango", className="page-title"),
+        html.P("Rain gauge observations from across the region, updated as new data arrive. "
+               "Start with the regional overview, then select a gauge to look at its record in detail.",
+               className="page-lead"),
+        html.Div([
+            chip("calendar-event", "Latest data", "chip-latest"),
+            chip("clock-history", "Record", "chip-record"),
+            chip("geo-alt", "Gauges reporting", "chip-gauges", tooltip="Gauges with data on the latest day"),
+        ], className="chips"),
+    ], className="page-head"),
+
+    # --- Regional section ---
+    section_head(
+        "Regional overview",
+        "Region's rainfall",
+        "Choose an aggregation period (day, month or year) and a date to see how much rain each gauge recorded. "
+        "The map and the table show the same values, and the chart shows the regional average over time. "
+        "Click a date on the chart to jump to it, and click a marker or a table row to open that gauge in the section below.",
+    ),
 
 
 
@@ -947,7 +992,7 @@ layout = dbc.Container([
                 dbc.CardBody([
                     dbc.Row([
                         dbc.Col(
-                            html.H5(["Rainfall ",html.Span("", id="map-title-time")]),
+                            html.H5([icon("geo-alt"), "Rainfall ", html.Span("", id="map-title-time")]),
                         ),
                     ]),
                     dbc.Row([
@@ -997,7 +1042,7 @@ layout = dbc.Container([
                         dbc.Row([
                             
                             dbc.Col(
-                                html.H5("Average across all reporting stations"),
+                                html.H5([icon("graph-up"), "Average across all reporting stations"]),
                             ),
                             dbc.Col(dbc.Button("⏮\ufe0e", id="first-date", size="sm", color="secondary"), width="auto"),
                             dbc.Col(dbc.Button("◀", id="prev-date", size="sm", color="secondary"), width="auto"),
@@ -1014,7 +1059,7 @@ layout = dbc.Container([
 
                         html.P("Select date or click on the figure to select date", className="text-muted text-left small"),
                         html.Div( 
-                            id="gauge-info-container",
+                            id="time-selector-container",
                             children=dcc.Graph(
                                 id="time-selector-chart",
                                 config={"responsive": True},
@@ -1028,7 +1073,7 @@ layout = dbc.Container([
             # data table
                 dbc.Card([
                     dbc.CardBody([
-                        html.H5(["Rainfall ",html.Span("", id="table-title-time")]),
+                        html.H5([icon("table"), "Rainfall ", html.Span("", id="table-title-time")]),
 
                         html.P("Click on row to show data for selected gauge. Click on header to sort table by column values.", className="text-muted small"),
                         dcc.Loading(
@@ -1047,9 +1092,13 @@ layout = dbc.Container([
     # closing first row
     ], className="g-5"),
 
-    dbc.Row([
-        dbc.Col(html.H2("Selected location's rainfall", className="text-center"), className="my-auto"),
-    ], align="center", className="py-1 border-bottom mb-2"),
+    section_head(
+        "Gauge detail",
+        "Selected location's rainfall",
+        "Records for the gauge selected above: station details, the daily series, how rainfall accumulates "
+        "through the hydrological year, and monthly and annual totals. Use the controls on the charts to highlight "
+        "years or sort by value.",
+    ),
 
 
 
@@ -1061,7 +1110,7 @@ layout = dbc.Container([
         dbc.Col([
                 dbc.Card([
                     dbc.CardBody([
-                        html.H5(["Info for gauge ", html.Span(init_siteID, id="gauge-info-title")], className="card-title"),
+                        html.H5([icon("info-circle"), "Info for gauge ", html.Span(init_siteID, id="gauge-info-title")], className="card-title"),
                         html.Div( 
                             id="gauge-info-container",
                             children=make_gauge_info(init_siteID),
@@ -1077,7 +1126,7 @@ layout = dbc.Container([
         dbc.Col([
                 dbc.Card([
                     dbc.CardBody([
-                        html.H5(["Daily time series for ", html.Span(init_siteID, id="gauge-ts-day-title")], className="card-title"),
+                        html.H5([icon("bar-chart-line"), "Daily time series for ", html.Span(init_siteID, id="gauge-ts-day-title")], className="card-title"),
                         html.Div( 
                             id="gauge-ts-day-container",
                             children=dcc.Graph(
@@ -1099,7 +1148,7 @@ layout = dbc.Container([
                     dbc.CardBody([
                         dbc.Row([
                             dbc.Col(
-                                html.H5(["Accumulated rainfall for ", html.Span(init_siteID, id="gauge-accum-day-title")], className="card-title"),
+                                html.H5([icon("droplet-half"), "Accumulated rainfall for ", html.Span(init_siteID, id="gauge-accum-day-title")], className="card-title"),
 
                             ),
                         ]),
@@ -1137,7 +1186,7 @@ layout = dbc.Container([
         dbc.Col([
                 dbc.Card([
                     dbc.CardBody([
-                        html.H5(["Monthly time series for ", html.Span(init_siteID, id="gauge-ts-mon-title")], className="card-title"),
+                        html.H5([icon("calendar3"), "Monthly time series for ", html.Span(init_siteID, id="gauge-ts-mon-title")], className="card-title"),
                         html.Div( 
                             id="gauge-ts-mon-container",
                             children=dcc.Graph(
@@ -1160,7 +1209,7 @@ layout = dbc.Container([
                     dbc.CardBody([
                         dbc.Row([
                             dbc.Col(
-                            html.H5(["Time series for selected month for ", html.Span(init_siteID, id="gauge-ts-onemon-title")], className="card-title"),
+                            html.H5([icon("calendar-week"), "Time series for selected month for ", html.Span(init_siteID, id="gauge-ts-onemon-title")], className="card-title"),
                             ),
                         ]),
                         dbc.Row([
@@ -1208,7 +1257,7 @@ layout = dbc.Container([
                     dbc.CardBody([
                         dbc.Row([
                             dbc.Col(
-                            html.H5(["Annual time series for ", html.Span(init_siteID, id="gauge-ts-year-title")], className="card-title"),
+                            html.H5([icon("calendar-range"), "Annual time series for ", html.Span(init_siteID, id="gauge-ts-year-title")], className="card-title"),
                             ),
                         ]),
                         dbc.Row([
@@ -1267,6 +1316,22 @@ layout = dbc.Container([
 # ---------------------------------------------------------------------------
 
 
+
+
+# header chips: filled on every page load so they always reflect the current data
+@callback(
+    Output("chip-latest", "children"),
+    Output("chip-record", "children"),
+    Output("chip-gauges", "children"),
+    Input("init-trigger", "data"),
+)
+def update_chips(_):
+    D = get_data("day")
+    first, last = pd.Timestamp(D.time_values[0]), pd.Timestamp(D.time_values[-1])
+    n_all = D.rain_dly.shape[1]
+    n_reporting = int(D.rain_dly.iloc[-1].notna().sum())
+    record = str(last.year) if first.year == last.year else f"{first.year}–{last.year}"
+    return last.strftime("%d %b %Y"), record, f"{n_reporting} of {n_all}"
 
 
 # page initialisation: runs on every page load, so the starting date and the date picker bounds

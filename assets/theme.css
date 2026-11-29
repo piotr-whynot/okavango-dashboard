@@ -1,0 +1,68 @@
+/* ==========================================================================
+   Okavango dashboard - look and feel (loaded automatically by Dash, after
+   bootstrap-icons.min.css and flatly.min.css, which sort before it).
+   Colours mirror theme.py. System fonts only.
+   ========================================================================== */
+:root {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --ink: #1d2327;
+  --muted: #5f6b72;
+  --line: #dde3ea;
+  --accent: #1c7ed6;
+  --accent-soft: #e7f1fb;
+  --radius: 12px;
+  --serif: Charter, "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif;
+
+  /* Bootstrap / Flatly variables */
+  --bs-body-bg: var(--bg);
+  --bs-body-color: var(--ink);
+  --bs-link-color-rgb: 28, 126, 214;
+  --bs-link-hover-color-rgb: 24, 100, 171;
+}
+
+body { -webkit-font-smoothing: antialiased; line-height: 1.55; }
+
+/* ---------- navbar ---------- */
+.navbar { box-shadow: 0 1px 6px rgba(0, 0, 0, .15); }
+
+/* ---------- icons ---------- */
+.bi { vertical-align: -0.125em; }
+.title-icon { color: var(--accent); font-size: .95em; margin-right: .5rem; opacity: .85; }
+
+/* ---------- page header ---------- */
+.page-head { padding: 1.75rem 1rem .75rem; }
+.eyebrow {
+  font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: .35rem;
+}
+.page-title {
+  font-family: var(--serif); font-weight: 600; margin: 0 0 .6rem;
+  font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.6rem); line-height: 1.12;
+}
+.page-lead { max-width: 70ch; color: var(--muted); font-size: 1.08rem; margin: 0; }
+
+/* ---------- chips ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.1rem; }
+.chip {
+  display: inline-flex; align-items: center; gap: .45rem;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+  padding: .35rem .85rem; font-size: .88rem;
+}
+.chip .bi { color: var(--accent); }
+.chip-label { color: var(--muted); }
+.chip-value { font-weight: 600; }
+
+/* ---------- section headers ---------- */
+.section-head { margin: 2rem 1rem .5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.section-head .eyebrow { margin-bottom: .25rem; }
+.section-title {
+  font-family: var(--serif); font-weight: 600; margin: 0;
+  font-size: clamp(1.35rem, 1.15rem + .7vw, 1.7rem);
+}
+.section-lead { max-width: 80ch; color: var(--muted); margin: .4rem 0 0; }
+
+/* ---------- cards (existing dbc.Card markup, restyled) ---------- */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.card.shadow-sm { box-shadow: 0 1px 2px rgba(20, 30, 40, .05) !important; }
+.card-body h5 { font-size: 1.05rem; font-weight: 700; }
